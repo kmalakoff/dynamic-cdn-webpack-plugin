@@ -57,7 +57,7 @@
     "rimraf": "^6.0.1",
     "tap": "^21.0.1",
     "webpack": "^5.96.1",
-    "webpack-manifest-plugin": "5.0.0",
+    "webpack-manifest-plugin": "6.0.1",
     "xo": "^0.59.3"
   },
   "xo": {
