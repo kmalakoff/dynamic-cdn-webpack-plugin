@@ -1,9 +1,7 @@
 const path = require('path');
 const {fs} = require('mz');
 const t = require('tap');
-
 const DynamicCdnWebpackPlugin = require('..');
-
 const runWebpack = require('./helpers/run-webpack.js');
 const cleanDir = require('./helpers/clean-dir.js');
 
@@ -19,27 +17,27 @@ t.test('basic', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/basic')
+            path: path.resolve(__dirname, './fixtures/output/basic'),
         },
 
         entry: {
-            app: './single.js'
+            app: './single.js',
         },
 
         plugins: [
-            new DynamicCdnWebpackPlugin()
-        ]
+            new DynamicCdnWebpackPlugin(),
+        ],
     });
 
     const files = getChunkFiles(stats);
     t.equal(files.length, 2);
     t.ok(files.includes('app.js'));
-    t.ok(files.includes('https://unpkg.com/react@15.6.1/dist/react.js'));
+    t.ok(files.includes('https://unpkg.com/react@18.3.1/umd/react.development.js'));
 
     const output = await fs.readFile(path.resolve(__dirname, './fixtures/output/basic/app.js'));
 
     // NOTE: not inside t.notOk to prevent ava to display whole file in console
-    const doesIncludeReact = output.includes('THIS IS REACT!');
+    const doesIncludeReact = output.includes('PureComponent');
     t.notOk(doesIncludeReact);
 
     const doesRequireReact = output.includes('module.exports = React');
@@ -54,18 +52,18 @@ t.test('disable', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/basic')
+            path: path.resolve(__dirname, './fixtures/output/basic'),
         },
 
         entry: {
-            app: './single.js'
+            app: './single.js',
         },
 
         plugins: [
             new DynamicCdnWebpackPlugin({
-                disable: true
-            })
-        ]
+                disable: true,
+            }),
+        ],
     });
 
     const files = getChunkFiles(stats);
@@ -75,7 +73,7 @@ t.test('disable', async t => {
     const output = await fs.readFile(path.resolve(__dirname, './fixtures/output/basic/app.js'));
 
     // NOTE: not inside t.notOk to prevent ava to display whole file in console
-    const doesIncludeReact = output.includes('THIS IS REACT!');
+    const doesIncludeReact = output.includes('PureComponent');
     t.ok(doesIncludeReact);
 
     const doesRequireReact = output.includes('module.exports = React');
@@ -90,29 +88,29 @@ t.test('using production version', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/env-prod')
+            path: path.resolve(__dirname, './fixtures/output/env-prod'),
         },
 
         entry: {
-            app: './single.js'
+            app: './single.js',
         },
 
         plugins: [
             new DynamicCdnWebpackPlugin({
-                env: 'production'
-            })
-        ]
+                env: 'production',
+            }),
+        ],
     });
 
     const files = getChunkFiles(stats);
     t.equal(files.length, 2);
     t.ok(files.includes('app.js'));
-    t.ok(files.includes('https://unpkg.com/react@15.6.1/dist/react.min.js'));
+    t.ok(files.includes('https://unpkg.com/react@18.3.1/umd/react.production.min.js'));
 
     const output = await fs.readFile(path.resolve(__dirname, './fixtures/output/env-prod/app.js'));
 
     // NOTE: not inside t.notOk to prevent ava to display whole file in console
-    const doesIncludeReact = output.includes('THIS IS REACT!');
+    const doesIncludeReact = output.includes('PureComponent');
     t.notOk(doesIncludeReact);
 });
 
@@ -126,27 +124,27 @@ t.test('with mode=production', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/node-env-prod')
+            path: path.resolve(__dirname, './fixtures/output/node-env-prod'),
         },
 
         entry: {
-            app: './single.js'
+            app: './single.js',
         },
 
         plugins: [
-            new DynamicCdnWebpackPlugin()
-        ]
+            new DynamicCdnWebpackPlugin(),
+        ],
     });
 
     const files = getChunkFiles(stats);
     t.equal(files.length, 2);
     t.ok(files.includes('app.js'));
-    t.ok(files.includes('https://unpkg.com/react@15.6.1/dist/react.min.js'));
+    t.ok(files.includes('https://unpkg.com/react@18.3.1/umd/react.production.min.js'));
 
     const output = await fs.readFile(path.resolve(__dirname, './fixtures/output/node-env-prod/app.js'));
 
     // NOTE: not inside t.notOk to prevent ava to display whole file in console
-    const doesIncludeReact = output.includes('THIS IS REACT!');
+    const doesIncludeReact = output.includes('PureComponent');
     t.notOk(doesIncludeReact);
 });
 
@@ -160,27 +158,27 @@ t.test('with mode=none', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/node-env-prod')
+            path: path.resolve(__dirname, './fixtures/output/node-env-prod'),
         },
 
         entry: {
-            app: './single.js'
+            app: './single.js',
         },
 
         plugins: [
-            new DynamicCdnWebpackPlugin()
-        ]
+            new DynamicCdnWebpackPlugin(),
+        ],
     });
 
     const files = getChunkFiles(stats);
     t.equal(files.length, 2);
     t.ok(files.includes('app.js'));
-    t.ok(files.includes('https://unpkg.com/react@15.6.1/dist/react.js'));
+    t.ok(files.includes('https://unpkg.com/react@18.3.1/umd/react.development.js'));
 
     const output = await fs.readFile(path.resolve(__dirname, './fixtures/output/node-env-prod/app.js'));
 
     // NOTE: not inside t.notOk to prevent ava to display whole file in console
-    const doesIncludeReact = output.includes('THIS IS REACT!');
+    const doesIncludeReact = output.includes('PureComponent');
     t.notOk(doesIncludeReact);
 });
 
@@ -192,16 +190,16 @@ t.test('nested dependencies', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/nested-dependencies')
+            path: path.resolve(__dirname, './fixtures/output/nested-dependencies'),
         },
 
         entry: {
-            app: './index.js'
+            app: './index.js',
         },
 
         plugins: [
-            new DynamicCdnWebpackPlugin()
-        ]
+            new DynamicCdnWebpackPlugin(),
+        ],
     });
 
     const files = getChunkFiles(stats);
@@ -216,24 +214,51 @@ t.test('peerDependencies', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/peer-dependencies')
+            path: path.resolve(__dirname, './fixtures/output/peer-dependencies'),
         },
 
         entry: {
-            app: './peer-dependencies.js'
+            app: './peer-dependencies.js',
         },
 
         plugins: [
-            new DynamicCdnWebpackPlugin()
-        ]
+            new DynamicCdnWebpackPlugin(),
+        ],
     });
 
     const files = getChunkFiles(stats);
-    t.equal(files.length, 4);
+    t.equal(files.length, 3);
     t.ok(files.includes('app.js'));
-    t.ok(files.includes('https://unpkg.com/@angular/core@4.2.4/bundles/core.umd.js'));
-    t.ok(files.includes('https://unpkg.com/rxjs@5.4.1/bundles/Rx.js'));
-    t.ok(files.includes('https://unpkg.com/zone.js@0.8.12/dist/zone.js'));
+    t.ok(files.includes('https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js'));
+    t.ok(files.includes('https://unpkg.com/react@18.3.1/umd/react.development.js'));
+});
+
+t.test('peerDependency without a CDN entry', async t => {
+    await cleanDir(path.resolve(__dirname, './fixtures/output/missing-peer-dependency'));
+
+    const stats = await runWebpack({
+        context: path.resolve(__dirname, './fixtures/app'),
+
+        output: {
+            publicPath: '',
+            path: path.resolve(__dirname, './fixtures/output/missing-peer-dependency'),
+        },
+
+        entry: {
+            app: './failing-peer-dependency.js',
+        },
+
+        plugins: [
+            new DynamicCdnWebpackPlugin(),
+        ],
+    });
+
+    // Rxjs, a peer dependency of @angular/core, has no module-to-cdn entry
+    t.same(getChunkFiles(stats), ['app.js', 'https://unpkg.com/zone.js@0.14.10/dist/zone.js']);
+
+    let output = await fs.readFile(path.resolve(__dirname, './fixtures/output/missing-peer-dependency/app.js'));
+    output = output.toString();
+    t.ok(output.includes('function ɵɵdefineInjectable'));
 });
 
 t.test('load module without export', async t => {
@@ -244,22 +269,22 @@ t.test('load module without export', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/no-export')
+            path: path.resolve(__dirname, './fixtures/output/no-export'),
         },
 
         entry: {
-            app: './no-export.js'
+            app: './no-export.js',
         },
 
         plugins: [
-            new DynamicCdnWebpackPlugin()
-        ]
+            new DynamicCdnWebpackPlugin(),
+        ],
     });
 
     const files = getChunkFiles(stats);
     t.equal(files.length, 2);
     t.ok(files.includes('app.js'));
-    t.ok(files.includes('https://unpkg.com/babel-polyfill@6.23.0/dist/polyfill.js'));
+    t.ok(files.includes('https://unpkg.com/babel-polyfill@6.26.0/dist/polyfill.js'));
 });
 
 t.test('exclude some modules', async t => {
@@ -270,29 +295,29 @@ t.test('exclude some modules', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/exclude')
+            path: path.resolve(__dirname, './fixtures/output/exclude'),
         },
 
         entry: {
-            app: './single.js'
+            app: './single.js',
         },
 
         plugins: [
             new DynamicCdnWebpackPlugin({
-                exclude: ['react']
-            })
-        ]
+                exclude: ['react'],
+            }),
+        ],
     });
 
     const files = getChunkFiles(stats);
     t.equal(files.length, 1);
     t.ok(files.includes('app.js'));
-    t.notOk(files.includes('https://unpkg.com/react@15.6.1/dist/react.js'));
+    t.notOk(files.includes('https://unpkg.com/react@18.3.1/umd/react.development.js'));
 
     const output = await fs.readFile(path.resolve(__dirname, './fixtures/output/exclude/app.js'));
 
     // NOTE: not inside t.ok to prevent ava to display whole file in console
-    const doesIncludeReact = output.includes('THIS IS REACT!');
+    const doesIncludeReact = output.includes('PureComponent');
     t.ok(doesIncludeReact);
 });
 
@@ -304,34 +329,34 @@ t.test('only include some modules', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/only')
+            path: path.resolve(__dirname, './fixtures/output/only'),
         },
 
         entry: {
-            app: './multiple.js'
+            app: './multiple.js',
         },
 
         plugins: [
             new DynamicCdnWebpackPlugin({
-                only: ['react']
-            })
-        ]
+                only: ['react'],
+            }),
+        ],
     });
 
     const files = getChunkFiles(stats);
     t.equal(files.length, 2);
     t.ok(files.includes('app.js'));
-    t.ok(files.includes('https://unpkg.com/react@15.6.1/dist/react.js'));
-    t.notOk(files.includes('https://unpkg.com/babel-polyfill@6.23.0/dist/polyfill.js'));
-    t.notOk(files.includes('https://unpkg.com/react-dom@15.6.1/dist/react-dom.js'));
+    t.ok(files.includes('https://unpkg.com/react@18.3.1/umd/react.development.js'));
+    t.notOk(files.includes('https://unpkg.com/babel-polyfill@6.26.0/dist/polyfill.js'));
+    t.notOk(files.includes('https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js'));
 
     const output = await fs.readFile(path.resolve(__dirname, './fixtures/output/only/app.js'));
 
     // NOTE: not inside t.ok to prevent ava to display whole file in console
-    const doesIncludeReactDom = output.includes('THIS IS REACT DOM!');
+    const doesIncludeReactDom = output.includes('createPortal');
     t.ok(doesIncludeReactDom);
 
-    const doesIncludeBabelPolyfill = output.includes('THIS IS BABEL POLYFILL!');
+    const doesIncludeBabelPolyfill = output.includes('only one instance of babel-polyfill is allowed');
     t.ok(doesIncludeBabelPolyfill);
 });
 
@@ -343,19 +368,19 @@ t.test('errors when using \'only\' and \'exclude\' together', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/error')
+            path: path.resolve(__dirname, './fixtures/output/error'),
         },
 
         entry: {
-            app: './single.js'
+            app: './single.js',
         },
 
         plugins: [
             new DynamicCdnWebpackPlugin({
                 exclude: ['react'],
-                only: ['react']
-            })
-        ]
+                only: ['react'],
+            }),
+        ],
     }), /You can't use 'exclude' and 'only' at the same time/);
 });
 
@@ -374,21 +399,21 @@ t.test('verbose options to output which modules are loaded from CDN / which are 
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/verbose')
+            path: path.resolve(__dirname, './fixtures/output/verbose'),
         },
 
         entry: {
-            app: './mix.js'
+            app: './mix.js',
         },
 
         plugins: [
             new DynamicCdnWebpackPlugin({
-                verbose: true
-            })
-        ]
+                verbose: true,
+            }),
+        ],
     });
 
-    t.ok(logs.includes('✔️ \'react\' will be served by https://unpkg.com/react@15.6.1/dist/react.js'));
+    t.ok(logs.includes('✔️ \'react\' will be served by https://unpkg.com/react@18.3.1/umd/react.development.js'));
     t.ok(logs.includes('❌ \'a\' couldn\'t be found, please add it to https://github.com/mastilver/module-to-cdn/blob/master/modules.json'));
 
     console.log = originalLog;
@@ -402,22 +427,22 @@ t.test('require files without extension', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/require-file')
+            path: path.resolve(__dirname, './fixtures/output/require-file'),
         },
 
         entry: {
-            app: './require-file.js'
+            app: './require-file.js',
         },
 
         plugins: [
-            new DynamicCdnWebpackPlugin()
-        ]
+            new DynamicCdnWebpackPlugin(),
+        ],
     });
 
     const files = getChunkFiles(stats);
     t.equal(files.length, 1);
     t.ok(files.includes('app.js'));
-    t.notOk(files.includes('https://unpkg.com/react@15.6.1/dist/react.js'));
+    t.notOk(files.includes('https://unpkg.com/babel-polyfill@6.26.0/dist/polyfill.js'));
 });
 
 t.test('async loading', async t => {
@@ -428,28 +453,26 @@ t.test('async loading', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/async')
+            path: path.resolve(__dirname, './fixtures/output/async'),
         },
 
         entry: {
-            app: './async.js'
+            app: './async.js',
         },
 
         plugins: [
-            new DynamicCdnWebpackPlugin()
-        ]
+            new DynamicCdnWebpackPlugin(),
+        ],
     });
 
     const files = getChunkFiles(stats);
     t.ok(files.includes('app.js'));
-    t.ok(files.includes('https://unpkg.com/react@15.6.1/dist/react.js'));
+    t.ok(files.includes('https://unpkg.com/react@18.3.1/umd/react.development.js'));
 
-    const outputs = await Promise.all(files.filter(x => !x.startsWith('https://unpkg.com')).map(async file => {
-        return fs.readFile(path.resolve(__dirname, `./fixtures/output/async/${file}`));
-    }));
+    const outputs = await Promise.all(files.filter(x => !x.startsWith('https://unpkg.com')).map(async file => fs.readFile(path.resolve(__dirname, `./fixtures/output/async/${file}`))));
 
     // NOTE: not inside t.notOk to prevent ava to display whole file in console
-    const doesIncludeReact = outputs.some(output => output.includes('THIS IS REACT!'));
+    const doesIncludeReact = outputs.some(output => output.includes('PureComponent'));
     t.notOk(doesIncludeReact);
 });
 
@@ -461,21 +484,21 @@ t.test('when using multiple versions of a module, make sure the right version is
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/multiple-versions')
+            path: path.resolve(__dirname, './fixtures/output/multiple-versions'),
         },
 
         entry: {
-            app: './mix.js'
+            app: './mix.js',
         },
 
         plugins: [
-            new DynamicCdnWebpackPlugin()
-        ]
+            new DynamicCdnWebpackPlugin(),
+        ],
     });
 
     const files = getChunkFiles(stats);
     t.ok(files.includes('app.js'));
-    t.ok(files.includes('https://unpkg.com/react@15.6.1/dist/react.js'));
+    t.ok(files.includes('https://unpkg.com/react@18.3.1/umd/react.development.js'));
 
     let output = await fs.readFile(path.resolve(__dirname, './fixtures/output/multiple-versions/app.js'));
     output = output.toString();
@@ -487,7 +510,7 @@ t.test('when using multiple versions of a module, make sure the right version is
     const doesIncludeReact14 = output.includes('THIS IS REACT@0.14.9!');
     t.ok(doesIncludeReact14);
 
-    const doesIncludeReact = output.includes('THIS IS REACT!');
+    const doesIncludeReact = output.includes('PureComponent');
     t.notOk(doesIncludeReact);
 });
 
@@ -499,29 +522,29 @@ t.test('basic with customer resolver of "module-to-cdn"', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/basic')
+            path: path.resolve(__dirname, './fixtures/output/basic'),
         },
 
         entry: {
-            app: './single.js'
+            app: './single.js',
         },
 
         plugins: [
             new DynamicCdnWebpackPlugin({
-                resolver: 'module-to-cdn'
-            })
-        ]
+                resolver: 'module-to-cdn',
+            }),
+        ],
     });
 
     const files = getChunkFiles(stats);
     t.equal(files.length, 2);
     t.ok(files.includes('app.js'));
-    t.ok(files.includes('https://unpkg.com/react@15.6.1/dist/react.js'));
+    t.ok(files.includes('https://unpkg.com/react@18.3.1/umd/react.development.js'));
 
     const output = await fs.readFile(path.resolve(__dirname, './fixtures/output/basic/app.js'));
 
     // NOTE: not inside t.notOk to prevent ava to display whole file in console
-    const doesIncludeReact = output.includes('THIS IS REACT!');
+    const doesIncludeReact = output.includes('PureComponent');
     t.notOk(doesIncludeReact);
 
     const doesRequireReact = output.includes('module.exports = React');
@@ -536,25 +559,25 @@ t.test('when using a custom resolver', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/custom-resolver')
+            path: path.resolve(__dirname, './fixtures/output/custom-resolver'),
         },
 
         entry: {
-            app: './single.js'
+            app: './single.js',
         },
 
         plugins: [
             new DynamicCdnWebpackPlugin({
-                resolver: () => {
+                resolver() {
                     return {
                         var: 'CustomReact',
                         name: 'react',
                         url: 'https://my-cdn.com/react.js',
-                        version: '15.0.0'
+                        version: '15.0.0',
                     };
-                }
-            })
-        ]
+                },
+            }),
+        ],
     });
 
     const files = getChunkFiles(stats);
@@ -567,7 +590,7 @@ t.test('when using a custom resolver', async t => {
     const doesExportCustomReact = output.includes('module.exports = CustomReact');
     t.ok(doesExportCustomReact);
 
-    const doesIncludeReact = output.includes('THIS IS REACT!');
+    const doesIncludeReact = output.includes('PureComponent');
     t.notOk(doesIncludeReact);
 });
 
@@ -579,33 +602,33 @@ t.test('when one peerDependency fails, do not load from cdn', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/failing-peer-dependency')
+            path: path.resolve(__dirname, './fixtures/output/failing-peer-dependency'),
         },
 
         entry: {
-            app: './peer-dependencies.js'
+            app: './failing-peer-dependency.js',
         },
 
         plugins: [
             new DynamicCdnWebpackPlugin({
-                resolver: name => {
+                resolver(name) {
                     return {
                         '@angular/core': {
                             var: 'ng',
                             name: 'angular',
                             url: 'https://unpkg.com/@angular/core@4.2.4/bundles/core.umd.js',
-                            version: '4.2.4'
+                            version: '4.2.4',
                         },
                         rxjs: {
                             var: 'Rx',
                             name: 'rxjs',
                             url: 'https://unpkg.com/rxjs@5.4.1/bundles/Rx.js',
-                            version: '5.4.1'
-                        }
+                            version: '5.4.1',
+                        },
                     }[name];
-                }
-            })
-        ]
+                },
+            }),
+        ],
     });
 
     const files = getChunkFiles(stats);
@@ -618,7 +641,7 @@ t.test('when one peerDependency fails, do not load from cdn', async t => {
     let output = await fs.readFile(path.resolve(__dirname, './fixtures/output/failing-peer-dependency/app.js'));
     output = output.toString();
 
-    const doesIncludeAngular = output.includes('console.log(\'THIS IS ANGULAR!\');');
+    const doesIncludeAngular = output.includes('function ɵɵdefineInjectable');
     t.ok(doesIncludeAngular);
 });
 
@@ -630,11 +653,11 @@ t.test('when resolver retuns a Promise', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/custom-resolver')
+            path: path.resolve(__dirname, './fixtures/output/custom-resolver'),
         },
 
         entry: {
-            app: './single.js'
+            app: './single.js',
         },
 
         plugins: [
@@ -645,12 +668,12 @@ t.test('when resolver retuns a Promise', async t => {
                             var: 'CustomReact',
                             name: 'react',
                             url: 'https://my-cdn.com/react.js',
-                            version: '15.0.0'
+                            version: '15.0.0',
                         });
                     }, 200);
-                })
-            })
-        ]
+                }),
+            }),
+        ],
     });
 
     const files = getChunkFiles(stats);
@@ -663,7 +686,7 @@ t.test('when resolver retuns a Promise', async t => {
     const doesExportCustomReact = output.includes('module.exports = CustomReact');
     t.ok(doesExportCustomReact);
 
-    const doesIncludeReact = output.includes('THIS IS REACT!');
+    const doesIncludeReact = output.includes('PureComponent');
     t.notOk(doesIncludeReact);
 });
 
@@ -675,26 +698,26 @@ t.test('when used with NamedModulesPlugin', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/named-modules')
+            path: path.resolve(__dirname, './fixtures/output/named-modules'),
         },
 
         entry: {
-            app: './single.js'
+            app: './single.js',
         },
 
         optimization: {
-            moduleIds: 'named'
+            moduleIds: 'named',
         },
 
         plugins: [
-            new DynamicCdnWebpackPlugin()
-        ]
+            new DynamicCdnWebpackPlugin(),
+        ],
     });
 
     const files = getChunkFiles(stats);
     t.equal(files.length, 2);
     t.ok(files.includes('app.js'));
-    t.ok(files.includes('https://unpkg.com/react@15.6.1/dist/react.js'));
+    t.ok(files.includes('https://unpkg.com/react@18.3.1/umd/react.development.js'));
 
     const output = await fs.readFile(path.resolve(__dirname, './fixtures/output/named-modules/app.js'));
 
@@ -713,16 +736,16 @@ t.test('When module contains a submodule', async t => {
 
         output: {
             publicPath: '',
-            path: path.resolve(__dirname, './fixtures/output/submodule')
+            path: path.resolve(__dirname, './fixtures/output/submodule'),
         },
 
         entry: {
-            app: './submodule.js'
+            app: './submodule.js',
         },
 
         plugins: [
-            new DynamicCdnWebpackPlugin()
-        ]
+            new DynamicCdnWebpackPlugin(),
+        ],
     });
 
     const files = getChunkFiles(stats);

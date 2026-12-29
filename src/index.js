@@ -1,6 +1,5 @@
-const readPkgUp = require('read-pkg-up');
-const ExternalModule = require('webpack/lib/ExternalModule');
 const resolvePkg = require('resolve-pkg');
+const getResolver = require('./get-resolver');
 
 let HtmlWebpackPlugin = null;
 try {
@@ -8,18 +7,19 @@ try {
 // eslint-disable-next-line unicorn/prefer-optional-catch-binding
 } catch (_) {}
 
-const getResolver = require('./get-resolver');
-
 const pluginName = 'dynamic-cdn-webpack-plugin';
 const moduleRegex = /^((?:@[a-z\d][\w-.]+\/)?[a-z\d][\w-.]*)/;
 
 const getEnvironment = mode => {
     switch (mode) {
         case 'none':
-        case 'development':
+        case 'development': {
             return 'development';
-        default:
+        }
+
+        default: {
             return 'production';
+        }
     }
 };
 
@@ -39,6 +39,8 @@ module.exports = class DynamicCdnWebpackPlugin {
     apply(compiler) {
         if (this.disable) return;
 
+        const {ExternalModule} = compiler.webpack;
+
         // Find the external modules
         const env = this.env || getEnvironment(compiler.options.mode);
         compiler.hooks.normalModuleFactory.tap(pluginName, nmf => {
@@ -50,8 +52,8 @@ module.exports = class DynamicCdnWebpackPlugin {
                 if (!moduleRegex.test(modulePath)) return;
 
                 // Use recognized CDN module if found
-                const varName = await this.addModule(contextPath, modulePath, {env});
-                return typeof varName === 'string' ? new ExternalModule(varName, 'var', modulePath) : undefined;
+                const variableName = await this.addModule(contextPath, modulePath, {env});
+                return typeof variableName === 'string' ? new ExternalModule(variableName, 'var', modulePath) : undefined;
             });
         });
 
@@ -66,7 +68,7 @@ module.exports = class DynamicCdnWebpackPlugin {
             });
 
             // Optionally, update the HtmlWebpackPlugin assets
-            const isUsingHtmlWebpackPlugin = compiler.options.plugins.some(x => x instanceof HtmlWebpackPlugin);
+            const isUsingHtmlWebpackPlugin = HtmlWebpackPlugin !== null && compiler.options.plugins.some(x => x instanceof HtmlWebpackPlugin);
             if (isUsingHtmlWebpackPlugin) {
                 const hooks = HtmlWebpackPlugin.getHooks(compilation);
                 hooks.beforeAssetTagGeneration.tapAsync(pluginName, (htmlPluginData, callback) => {
@@ -80,12 +82,13 @@ module.exports = class DynamicCdnWebpackPlugin {
     }
 
     async addModule(contextPath, modulePath, {env}) {
-        const isModuleExcluded = this.exclude.includes(modulePath) ||
-            (this.only && !this.only.includes(modulePath));
+        const isModuleExcluded = this.exclude.includes(modulePath)
+            || (this.only && !this.only.includes(modulePath));
         if (isModuleExcluded) return false;
 
         const moduleName = modulePath.match(moduleRegex)[1];
-        const {packageJson: {version, peerDependencies}} = await readPkgUp({cwd: resolvePkg(moduleName, {cwd: contextPath})});
+        const {readPackageUp} = await import('read-pkg-up');
+        const {packageJson: {version, peerDependencies}} = await readPackageUp({cwd: resolvePkg(moduleName, {cwd: contextPath})});
 
         const isModuleAlreadyLoaded = Boolean(this.modulesFromCdn[modulePath]);
         if (isModuleAlreadyLoaded) {
@@ -105,10 +108,9 @@ module.exports = class DynamicCdnWebpackPlugin {
         }
 
         if (peerDependencies) {
-            const arePeerDependenciesLoaded = (await Promise.all(Object.keys(peerDependencies).map(peerDependencyName => {
-                return this.addModule(contextPath, peerDependencyName, {env});
-            })))
-                .map(x => Boolean(x))
+            const peerDependencyResults = await Promise.all(Object.keys(peerDependencies).map(peerDependencyName => this.addModule(contextPath, peerDependencyName, {env})));
+            const arePeerDependenciesLoaded = peerDependencyResults
+                .map(Boolean)
                 .reduce((result, x) => result && x, true);
 
             if (!arePeerDependenciesLoaded) return false;

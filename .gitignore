@@ -1,7 +1,10 @@
-/node_modules
+node_modules
 lib
 test/fixtures/output
 yarn.lock
 .nyc_output
 coverage
 .vscode
+.tap
+!test/fixtures/mocks/*/node_modules
+.tmp/

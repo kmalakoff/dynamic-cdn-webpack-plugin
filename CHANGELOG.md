@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## [5.0.2] - 2026-12-29
+
+### Fixed
+
+- Crash on load with current webpack 5 (`ExternalModule` moved out of `webpack/lib`)
+- Works under Yarn Plug'n'Play and pnpm: `html-webpack-plugin` is declared as an optional peer dependency
+- Crash when `html-webpack-plugin` is not installed
+
+### Changed
+
+- Requires webpack >=5.1.0 (the first release that exposes `compiler.webpack`)
+- Requires Node.js 20 or later
+
 
 ## 3.3.0 (July 26, 2017)
 

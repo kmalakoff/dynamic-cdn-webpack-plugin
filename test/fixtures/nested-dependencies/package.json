@@ -10,6 +10,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "a": "1.0.0"
+    "a": "file:../mocks/nested-a"
   }
 }

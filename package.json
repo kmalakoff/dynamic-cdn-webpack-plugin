@@ -3,23 +3,23 @@
   "version": "5.0.1",
   "description": "Dynamically get your dependencies from a cdn rather than bundling them in your app",
   "license": "MIT",
-  "repository": "mastilver/dynamic-cdn-webpack-plugin",
+  "repository": "kmalakoff/dynamic-cdn-webpack-plugin",
   "author": {
     "name": "Thomas Sileghem",
     "email": "th.sileghem@gmail.com",
     "url": "https://github.com/mastilver"
   },
   "engines": {
-    "node": ">=10.13.0"
+    "node": ">=20"
   },
   "main": "index.js",
   "scripts": {
-    "prepublishOnly": "xo",
-    "test": "nyc tap test/**/*.test.js",
+    "prepublishOnly": "xo && npm test",
+    "pretest": "npm ci --prefix test/fixtures/app && npm ci --prefix test/fixtures/nested-dependencies",
+    "test": "tap --allow-incomplete-coverage test/**/*.test.js",
     "lint": "xo",
     "lint:fix": "xo --fix",
-    "version": "all-contributors generate",
-    "add-contributor": "all-contributors add"
+    "test:engines": "nvu engines npm test"
   },
   "files": [
     "index.js",
@@ -38,23 +38,27 @@
   ],
   "dependencies": {
     "module-to-cdn": "^3.1.5",
-    "read-pkg-up": "^7.0.1",
+    "read-pkg-up": "^11.0.0",
     "resolve-pkg": "^2.0.0"
   },
   "peerDependencies": {
-    "webpack": ">=5"
+    "html-webpack-plugin": "^5.0.0",
+    "webpack": ">=5.1.0"
+  },
+  "peerDependenciesMeta": {
+    "html-webpack-plugin": {
+      "optional": true
+    }
   },
   "devDependencies": {
-    "all-contributors-cli": "^6.20.0",
-    "codecov": "^3.8.2",
-    "html-webpack-plugin": "^5.3.2",
+    "html-webpack-plugin": "^5.6.3",
     "mz": "^2.7.0",
-    "nyc": "^15.1.0",
-    "rimraf": "^3.0.2",
-    "tap": "^15.0.9",
-    "webpack": "^5.42.0",
-    "webpack-manifest-plugin": "3.1.1",
-    "xo": "^0.40.3"
+    "node-version-use": "*",
+    "rimraf": "^6.0.1",
+    "tap": "^21.0.1",
+    "webpack": "^5.96.1",
+    "webpack-manifest-plugin": "5.0.0",
+    "xo": "^0.59.3"
   },
   "xo": {
     "esnext": true,
@@ -73,12 +77,6 @@
     },
     "ignores": [
       "test/fixtures/**/*.js"
-    ]
-  },
-  "nyc": {
-    "reporter": [
-      "lcov",
-      "text"
     ]
   }
 }

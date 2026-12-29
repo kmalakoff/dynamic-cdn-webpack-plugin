@@ -1,1 +1,1 @@
-import React from 'react/react';
+import polyfill from 'babel-polyfill/lib/index';

@@ -1,10 +1,8 @@
 const path = require('path');
 const {fs} = require('mz');
 const t = require('tap');
-
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const DynamicCdnWebpackPlugin = require('..');
-
 const runWebpack = require('./helpers/run-webpack.js');
 const cleanDir = require('./helpers/clean-dir.js');
 
@@ -16,23 +14,23 @@ t.test('html-webpack-plugin', async t => {
 
         output: {
             publicPath: '/',
-            path: path.resolve(__dirname, './fixtures/output/html-webpack-plugin')
+            path: path.resolve(__dirname, './fixtures/output/html-webpack-plugin'),
         },
 
         entry: {
-            app: './single.js'
+            app: './single.js',
         },
 
         plugins: [
             new HtmlWebpackPlugin(),
-            new DynamicCdnWebpackPlugin()
-        ]
+            new DynamicCdnWebpackPlugin(),
+        ],
     });
 
-    const indexFile = await fs.readFile(path.resolve(__dirname, './fixtures/output/html-webpack-plugin/index.html'), {encoding: 'utf-8'});
+    const indexFile = await fs.readFile(path.resolve(__dirname, './fixtures/output/html-webpack-plugin/index.html'), {encoding: 'utf8'});
 
     t.ok(indexFile.includes('src="/app.js"'));
-    t.ok(indexFile.includes('src="https://unpkg.com/react@15.6.1/dist/react.js"'));
+    t.ok(indexFile.includes('src="https://unpkg.com/react@18.3.1/umd/react.development.js"'));
 
     const output = await fs.readFile(path.resolve(__dirname, './fixtures/output/html-webpack-plugin/app.js'));
 

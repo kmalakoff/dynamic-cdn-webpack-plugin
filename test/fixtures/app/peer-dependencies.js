@@ -1,1 +1,1 @@
-import ng from '@angular/core';
+import ReactDom from 'react-dom';
